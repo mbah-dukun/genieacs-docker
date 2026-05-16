@@ -1,0 +1,72 @@
+version: "3.8"
+
+services:
+
+  mongo:
+    image: mongo:6
+    container_name: genieacs-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./genieACS/mongo_data:/data/db
+
+  cwmp:
+    image: genieacs-test:latest
+    container_name: genieacs-cwmp
+    command: node dist/bin/genieacs-cwmp
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - "7547:7547"
+    env_file:
+      - stack.env
+    volumes:
+      - ./genieACS/ext:/ext
+      - ./genieACS/logs:/logs
+
+  nbi:
+    image: genieacs-test:latest
+    container_name: genieacs-nbi
+    command: node dist/bin/genieacs-nbi
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - "7557:7557"
+    env_file:
+      - stack.env
+    volumes:
+      - ./genieACS/ext:/ext
+      - ./genieACS/logs:/logs
+
+  fs:
+    image: genieacs-test:latest
+    container_name: genieacs-fs
+    command: node dist/bin/genieacs-fs
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - "7567:7567"
+    env_file:
+      - stack.env
+    volumes:
+      - ./genieACS/ext:/ext
+      - ./genieACS/logs:/logs
+
+  ui:
+    image: genieacs-test:latest
+    container_name: genieacs-ui
+    command: node dist/bin/genieacs-ui
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - "3000:3000"
+    env_file:
+      - stack.env
+    volumes:
+      - ./genieACS/ext:/ext
+      - ./genieACS/logs:/logs
